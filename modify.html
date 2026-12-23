@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scorpio-N Customizer (modify.html)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0c1015; color: #f0f4f8; font-family: "Segoe UI", Arial, sans-serif; overflow: hidden; height: 100vh; }
+    #view { position: fixed; inset: 0; cursor: grab; }
+    #view:active { cursor: grabbing; }
+    #panel {
+      position: fixed; top: 14px; left: 14px; bottom: 14px; width: 310px;
+      background: rgba(14, 18, 24, 0.90); backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 12px;
+      display: flex; flex-direction: column; overflow: hidden; z-index: 10;
+      box-shadow: 0 18px 48px rgba(0,0,0,0.65);
+    }
+    header { padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 15px; font-weight: 800; letter-spacing: 0.12em; color: #d8ff47; }
+    header span { font-size: 11px; color: #9aa3ab; }
+    .body { flex: 1; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; scrollbar-width: thin; }
+    .group { border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .group h2 { font-size: 11px; letter-spacing: 0.14em; color: #9aa3ab; text-transform: uppercase; }
+    label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: #dfe5ea; }
+    input[type="text"], input[type="number"] {
+      width: 130px; background: #0a0d11; border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 6px; color: #fff; padding: 4px 7px; font-size: 12px;
+    }
+    input[type="color"] { width: 42px; height: 24px; border: 0; background: none; cursor: pointer; }
+    input[type="range"] { width: 115px; accent-color: #d8ff47; }
+    .row { display: flex; gap: 6px; }
+    button {
+      flex: 1; background: rgba(255,255,255,0.08); color: #fff;
+      border: 1px solid rgba(255,255,255,0.16); border-radius: 6px;
+      padding: 8px 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; cursor: pointer;
+    }
+    button:hover { background: rgba(255,255,255,0.15); }
+    button.primary { background: #d8ff47; color: #111509; border: 0; }
+    button.primary:hover { background: #e8ff90; }
+    footer { padding: 12px 16px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; gap: 7px; }
+    #status { font-size: 11px; color: #d8ff47; min-height: 15px; text-align: center; }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "https://unpkg.com/three@0.169.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <div id="view"></div>
+  <aside id="panel">
+    <header><h1>SCORPIO-N MOD</h1><span>Drag to orbit · Scroll zoom</span></header>
+    <div class="body">
+      <div class="group">
+        <h2>Paint & Finish</h2>
+        <div class="row">
+          <button id="presetBlack">Black</button>
+          <button id="presetWhite">White</button>
+        </div>
+        <label>Paint Color <input type="color" id="paintColor"></label>
+        <label>Shine <input type="range" id="paintShine" min="0" max="1" step="0.02"></label>
+        <label>Roughness <input type="range" id="paintRoughness" min="0.05" max="0.9" step="0.02"></label>
+      </div>
+      <div class="group">
+        <h2>Glass, Chrome & Alloys</h2>
+        <label>Window Tint <input type="range" id="tintOpacity" min="0.1" max="0.95" step="0.02"></label>
+        <label>Chrome Shade <input type="range" id="chromeShade" min="0" max="210" step="1"></label>
+        <label>Alloy Color <input type="color" id="wheelColor"></label>
+      </div>
+      <div class="group">
+        <h2>Number Plates</h2>
+        <label>Plate Text <input type="text" id="plateText" maxlength="16"></label>
+        <label>Text Color <input type="color" id="plateFg"></label>
+        <label>BG Color <input type="color" id="plateBg"></label>
+        <label>Rear Y <input type="range" id="rplateY" min="-0.3" max="0.6" step="0.01"></label>
+        <label>Rear Z <input type="range" id="rplateZ" min="-0.2" max="0.2" step="0.005"></label>
+        <label>Front Y <input type="range" id="fplateY" min="-0.3" max="0.4" step="0.01"></label>
+        <label>Front Z <input type="range" id="fplateZ" min="-0.2" max="0.2" step="0.005"></label>
+      </div>
+      <div class="group">
+        <h2>Rear Glass Text & Sticker</h2>
+        <label>Text <input type="text" id="glassText" maxlength="20"></label>
+        <label>Text Color <input type="color" id="glassFg"></label>
+        <label>Outline <input type="color" id="glassStroke"></label>
+        <label>Outline Width <input type="range" id="glassStrokeW" min="0" max="20" step="1"></label>
+        <label>Text Size <input type="range" id="glassSize" min="0.4" max="2" step="0.05"></label>
+        <label>Spacing <input type="range" id="glassSpacing" min="0" max="40" step="1"></label>
+        <label>Text X <input type="range" id="glassX" min="-0.6" max="0.6" step="0.01"></label>
+        <label>Text Y <input type="range" id="glassY" min="-0.3" max="0.3" step="0.01"></label>
+        <label>Text Rotate (360°) <input type="range" id="glassRot" min="0" max="360" step="1"></label>
+        <label>Sticker Scale <input type="range" id="stickerScale" min="0.3" max="2.2" step="0.05"></label>
+        <label>Sticker X <input type="range" id="stickerX" min="-400" max="400" step="5"></label>
+        <label>Sticker Y <input type="range" id="stickerY" min="-250" max="250" step="5"></label>
+        <label>Sticker Rotate (360°) <input type="range" id="stickerRot" min="0" max="360" step="1"></label>
+      </div>
+    </div>
+    <footer>
+      <div id="status">Loaded default config</div>
+      <div class="row">
+        <button id="saveBtn" class="primary">SAVE TO GAME</button>
+        <button id="exportBtn">EXPORT JSON</button>
+      </div>
+      <button id="resetBtn">RESET DEFAULTS</button>
+    </footer>
+  </aside>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const DEFAULTS = {
+      defaultFinish: 'matteBlack',
+      paintColor: '#010102', paintShine: 0.26, paintRoughness: 0.31,
+      plateText: 'HARYANA', plateFg: '#7a7575', plateBg: '#000000',
+      rplateY: 0.26, rplateZ: -0.07, fplateY: 0.04, fplateZ: 0.025,
+      tintOpacity: 0.65, chromeShade: 95, wheelColor: '#22262e',
+      glassY: 0, glassX: 0, glassRot: 0, glassText: 'RAO     ',
+      glassFont: "Georgia, 'Times New Roman', serif",
+      glassFg: '#8d8181', glassStroke: '#000000', glassStrokeW: 7,
+      glassSize: 1, glassSpacing: 12,
+      stickerScale: 1, stickerX: -160, stickerY: -100, stickerRot: 0
+    };
+
+    let cfg = { ...DEFAULTS };
+    try {
+      const r = await fetch('./scorpio-config.json', { cache: 'no-store' });
+      if (r.ok) Object.assign(cfg, await r.json());
+    } catch {}
+    try {
+      const s = JSON.parse(localStorage.getItem('scorpio_mod_config') || 'null');
+      if (s) Object.assign(cfg, s);
+    } catch {}
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x131820);
+    const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
+    camera.position.set(3.8, 2.0, 5.2);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.getElementById('view').appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 0.9, 0);
+    controls.enableDamping = true;
+    controls.update();
+
+    scene.add(new THREE.HemisphereLight(0xdbe8ff, 0x20242c, 1.3));
+    const key = new THREE.DirectionalLight(0xfff1dc, 1.8);
+    key.position.set(6, 9, 7);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0x7aa2ff, 1.0);
+    rim.position.set(-6, 4, -7);
+    scene.add(rim);
+    const floor = new THREE.Mesh(
+      new THREE.CircleGeometry(14, 48).rotateX(-Math.PI / 2),
+      new THREE.MeshStandardMaterial({ color: 0x1a2028, roughness: 0.85 })
+    );
+    scene.add(floor);
+
+    const paintMat = new THREE.MeshPhysicalMaterial({ color: cfg.paintColor, metalness: 0.02, roughness: cfg.paintRoughness, clearcoat: cfg.paintShine, clearcoatRoughness: 0.22, side: THREE.DoubleSide });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x010102, roughness: 0.1, transparent: true, opacity: cfg.tintOpacity, clearcoat: 0.45, depthWrite: false, side: THREE.DoubleSide });
+    const chromeMat = new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(cfg.chromeShade/255, cfg.chromeShade/255, cfg.chromeShade/255), metalness: 0.55, roughness: 0.3 });
+    const alloyMat = new THREE.MeshStandardMaterial({ color: cfg.wheelColor, metalness: 0.48, roughness: 0.26 });
+
+    const plateCanvas = document.createElement('canvas'); plateCanvas.width = 2048; plateCanvas.height = 512;
+    const plateCtx = plateCanvas.getContext('2d');
+    const plateTex = new THREE.CanvasTexture(plateCanvas); plateTex.colorSpace = THREE.SRGBColorSpace;
+    const plateFrontMat = new THREE.MeshStandardMaterial({ map: plateTex, roughness: 0.35 });
+    const plateBackMat = new THREE.MeshStandardMaterial({ color: 0x090a0d, roughness: 0.6 });
+
+    const decalCanvas = document.createElement('canvas'); decalCanvas.width = 2048; decalCanvas.height = 820;
+    const decalCtx = decalCanvas.getContext('2d');
+    const decalTex = new THREE.CanvasTexture(decalCanvas); decalTex.colorSpace = THREE.SRGBColorSpace;
+    const decalMat = new THREE.MeshBasicMaterial({ map: decalTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6 });
+
+    let stickerImg = null;
+    function loadSticker(i = 0) {
+      const list = ['./hindu.jpg', './HINDU.JPG', './hindu.png', './HINDU.PNG'];
+      if (i >= list.length) return;
+      const img = new Image(); img.crossOrigin = 'anonymous';
+      img.onload = () => { stickerImg = img; refreshDecal(); };
+      img.onerror = () => loadSticker(i + 1);
+      img.src = list[i];
+    }
+    loadSticker();
+
+    let rearPlate = null, frontPlate = null, decalMesh = null, finalBox = null, finalSize = null;
+    function refreshPlate() {
+      plateCtx.fillStyle = cfg.plateBg; plateCtx.fillRect(0, 0, 2048, 512);
+      plateCtx.strokeStyle = cfg.plateFg; plateCtx.lineWidth = 24; plateCtx.strokeRect(24, 24, 2000, 464);
+      plateCtx.fillStyle = cfg.plateFg; plateCtx.font = '900 240px "Arial Black", Impact, sans-serif';
+      plateCtx.textAlign = 'center'; plateCtx.textBaseline = 'middle';
+      plateCtx.fillText(cfg.plateText || '', 1024, 268);
+      plateTex.needsUpdate = true;
+      if (rearPlate && finalBox) rearPlate.position.set(0, finalBox.min.y + finalSize.y * 0.34 + Number(cfg.rplateY), finalBox.max.z - 0.03 + Number(cfg.rplateZ));
+      if (frontPlate && finalBox) frontPlate.position.set(0, finalBox.min.y + finalSize.y * 0.25 + Number(cfg.fplateY), finalBox.min.z + 0.02 - Number(cfg.fplateZ));
+    }
+
+    function refreshDecal() {
+      const W = decalCanvas.width, H = decalCanvas.height;
+      decalCtx.clearRect(0, 0, W, H);
+      const show = Boolean(stickerImg);
+      if (show) {
+        const aspect = (stickerImg.naturalWidth || 1) / Math.max(1, stickerImg.naturalHeight || 1);
+        const dh = H * 0.56 * Number(cfg.stickerScale), dw = dh * aspect;
+        decalCtx.save();
+        decalCtx.translate(W * 0.26 + Number(cfg.stickerX) * 2, H * 0.5 + Number(cfg.stickerY) * 2);
+        decalCtx.rotate((Number(cfg.stickerRot || 0) * Math.PI) / 180);
+        decalCtx.drawImage(stickerImg, -dw / 2, -dh / 2, dw, dh);
+        decalCtx.restore();
+      }
+      if ((cfg.glassText || '').trim()) {
+        decalCtx.save();
+        decalCtx.translate(show ? W * 0.6 : W * 0.5, H * 0.5);
+        decalCtx.rotate((Number(cfg.glassRot || 0) * Math.PI) / 180);
+        decalCtx.fillStyle = cfg.glassFg; decalCtx.strokeStyle = cfg.glassStroke;
+        decalCtx.textBaseline = 'middle'; decalCtx.font = `bold ${Math.round(210 * Number(cfg.glassSize))}px ${cfg.glassFont}`;
+        const chars = Array.from(cfg.glassText);
+        const widths = chars.map(c => decalCtx.measureText(c).width);
+        const sp = Number(cfg.glassSpacing) * 2;
+        const total = widths.reduce((a, b) => a + b, 0) + sp * (chars.length - 1);
+        let x = -total / 2;
+        decalCtx.textAlign = 'left';
+        chars.forEach((ch, idx) => {
+          if (Number(cfg.glassStrokeW) > 0) { decalCtx.lineWidth = Number(cfg.glassStrokeW) * 2; decalCtx.lineJoin = 'round'; decalCtx.strokeText(ch, x, 0); }
+          decalCtx.fillText(ch, x, 0);
+          x += widths[idx] + sp;
+        });
+        decalCtx.restore();
+      }
+      if (decalMesh) decalMesh.position.set(Number(cfg.glassX || 0), Number(cfg.glassY || 0), 0.005);
+      decalTex.needsUpdate = true;
+    }
+
+    function applyAll() {
+      paintMat.color.set(cfg.paintColor);
+      paintMat.clearcoat = Number(cfg.paintShine);
+      paintMat.roughness = Number(cfg.paintRoughness);
+      glassMat.opacity = Number(cfg.tintOpacity);
+      const cs = Number(cfg.chromeShade) / 255;
+      chromeMat.color.setRGB(cs, cs, cs);
+      alloyMat.color.set(cfg.wheelColor);
+      refreshPlate();
+      refreshDecal();
+    }
+
+    new GLTFLoader().load('./scorpio.glb', gltf => {
+      const car = gltf.scene;
+      const b0 = new THREE.Box3().setFromObject(car), s0 = b0.getSize(new THREE.Vector3());
+      car.scale.setScalar(4.66 / Math.max(s0.x, s0.y, s0.z));
+      car.updateMatrixWorld(true);
+      const b1 = new THREE.Box3().setFromObject(car), c1 = b1.getCenter(new THREE.Vector3());
+      car.position.set(-c1.x, -b1.min.y, -c1.z);
+      car.updateMatrixWorld(true);
+      finalBox = new THREE.Box3().setFromObject(car);
+      finalSize = finalBox.getSize(new THREE.Vector3());
+      const windows = [];
+      car.traverse(o => {
+        if (!o.isMesh || !o.material) return;
+        const mn = (o.name || '').toLowerCase(), matn = (o.material.name || '').toLowerCase();
+        if (matn === 'primary' || mn.includes('primary')) o.material = paintMat;
+        else if (mn.includes('windscreen') || mn.includes('window_') || (mn.includes('door_') && mn.includes('glass'))) {
+          o.material = glassMat;
+          const wb = new THREE.Box3().setFromObject(o);
+          if (!mn.includes('sunroof')) windows.push({ mesh: o, center: wb.getCenter(new THREE.Vector3()), size: wb.getSize(new THREE.Vector3()) });
+        } else if ((mn.includes('wheel') || mn.includes('rim')) && !mn.includes('tire') && !mn.includes('tyre')) o.material = alloyMat;
+        else if (matn.includes('chrome') || mn.includes('chrome') || mn.includes('grille')) o.material = chromeMat;
+      });
+      scene.add(car);
+      const geo = new THREE.BoxGeometry(0.56, 0.13, 0.014);
+      rearPlate = new THREE.Mesh(geo, [plateBackMat, plateBackMat, plateBackMat, plateBackMat, plateFrontMat, plateBackMat]);
+      frontPlate = new THREE.Mesh(geo, [plateBackMat, plateBackMat, plateBackMat, plateBackMat, plateBackMat, plateFrontMat]);
+      scene.add(rearPlate, frontPlate);
+
+      let rear = null;
+      windows.forEach(w => { if (!rear || w.center.z > rear.center.z) rear = w; });
+      const anchor = new THREE.Group();
+      let pw = 1.12, ph = 0.46;
+      if (rear) {
+        pw = rear.size.x * 0.78; ph = Math.hypot(rear.size.y, rear.size.z) * 0.72;
+        const hit = new THREE.Raycaster(new THREE.Vector3(rear.center.x, rear.center.y, 10), new THREE.Vector3(0, 0, -1)).intersectObject(rear.mesh, true)[0];
+        if (hit && hit.face) {
+          const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
+          if (n.z < 0) n.negate();
+          anchor.position.copy(hit.point); anchor.lookAt(hit.point.clone().add(n));
+        } else anchor.position.copy(rear.center);
+      }
+      decalCanvas.height = Math.max(256, Math.round(2048 * (ph / pw)));
+      const dm = decalMesh = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), decalMat);
+      dm.position.z = 0.005; anchor.add(dm); scene.add(anchor);
+      applyAll();
+      document.getElementById('status').textContent = 'Ready · edit and click SAVE TO GAME';
+    });
+
+    const fields = ['paintColor','paintShine','paintRoughness','tintOpacity','chromeShade','wheelColor','plateText','plateFg','plateBg','rplateY','rplateZ','fplateY','fplateZ','glassText','glassFg','glassStroke','glassStrokeW','glassSize','glassSpacing','glassX','glassY','glassRot','stickerScale','stickerX','stickerY','stickerRot'];
+    function syncInputs() { fields.forEach(k => { const el = document.getElementById(k); if (el) el.value = cfg[k]; }); }
+    syncInputs();
+    fields.forEach(k => {
+      document.getElementById(k).addEventListener('input', e => { cfg[k] = e.target.type === 'range' ? Number(e.target.value) : e.target.value; applyAll(); });
+    });
+    document.getElementById('presetBlack').onclick = () => { cfg.paintColor = '#010102'; cfg.paintShine = 0.26; cfg.paintRoughness = 0.31; syncInputs(); applyAll(); };
+    document.getElementById('presetWhite').onclick = () => { cfg.paintColor = '#e6ebf2'; cfg.paintShine = 0.54; cfg.paintRoughness = 0.19; syncInputs(); applyAll(); };
+    document.getElementById('saveBtn').onclick = () => {
+      localStorage.setItem('scorpio_mod_config', JSON.stringify(cfg));
+      document.getElementById('status').textContent = 'Saved! Open index (1).html to see changes.';
+    };
+    document.getElementById('exportBtn').onclick = () => {
+      const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'scorpio-config.json'; a.click();
+      document.getElementById('status').textContent = 'Downloaded scorpio-config.json · push to GitHub!';
+    };
+    document.getElementById('resetBtn').onclick = () => {
+      cfg = { ...DEFAULTS }; localStorage.removeItem('scorpio_mod_config'); syncInputs(); applyAll();
+      document.getElementById('status').textContent = 'Reset to defaults';
+    };
+
+    window.addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight);
+    });
+    (function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
+  </script>
+</body>
+</html>
